@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cart</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+    <nav>
+        <a href="index.html" class="nav-brand">← ShopEasy</a>
+        <div class="cart-icon">🛒 Cart</div>
+    </nav>
+
+       <div class="cart-page">
+
+       
+        <div class="cart-items-section">
+            <h2>Cart Items</h2>
+            <div id="cartItems"></div>
+        </div>
+
+       
+        <div class="bill-summary">
+            <h2>Bill Summary</h2>
+            <div id="billDetails"></div>
+            <hr>
+            <div class="bill-row total-row">
+                <span>Total Amount</span>
+                <span id="totalAmount">Rs 0/-</span>
+            </div>
+            <div class="bill-row">
+                <span>Delivery Charges</span>
+                <span style="color:green">FREE</span>
+            </div>
+            <div class="bill-row">
+                <span>Discount</span>
+                <span id="discountAmt" style="color:green">- Rs 0/-</span>
+            </div>
+            <hr>
+            <div class="bill-row grand-total">
+                <span>Grand Total</span>
+                <span id="grandTotal">Rs 0/-</span>
+            </div>
+            <button id="placeOrderBtn">Place Order</button>
+        </div>
+
+    </div>
+
+    <div id="popup" class="popup hidden">
+        <div class="popup-box">
+            <div class="popup-icon">✅</div>
+            <h2>Order Placed!</h2>
+            <p>Your order has been placed successfully.<br>Thank you for shopping with ShopEasy!</p>
+            <button onclick="goHome()">Continue Shopping</button>
+        </div>
+    </div>
+
+    <script>
+        // Read cart from localStorage
+        let cart = JSON.parse(localStorage.getItem("cart")) || [];
+
+        let cartItemsDiv = document.getElementById("cartItems");
+        let billDetails  = document.getElementById("billDetails");
+
+        // If cart is empty
+        if (cart.length === 0) {
+            cartItemsDiv.innerHTML = "<p style='color:gray;font-size:16px'>Your cart is empty. <a href='index.html'>Shop now</a></p>";
+        }
+
+        let total = 0;
+
+        // Task 3: Display each cart item and build bill summary
+        cart.map((el) => {
+            // --- Cart item card ---
+            let itemDiv    = document.createElement("div");
+            let image      = document.createElement("img");
+            let infoDiv    = document.createElement("div");
+            let title      = document.createElement("h3");
+            let priceSpan  = document.createElement("span");
+            let removeBtn  = document.createElement("button");
+
+            image.src             = el.thumbnail;
+            title.innerText       = el.title;
+            priceSpan.innerText   = "Rs " + el.price + "/-";
+            removeBtn.innerText   = "Remove";
+
+            image.style.width        = "100px";
+            image.style.borderRadius = "6px";
+
+            priceSpan.style.fontWeight = "bold";
+            priceSpan.style.fontSize   = "16px";
+
+            removeBtn.style.marginTop       = "8px";
+            removeBtn.style.padding         = "6px 14px";
+            removeBtn.style.backgroundColor = "black";
+            removeBtn.style.color           = "white";
+            removeBtn.style.border          = "none";
+            removeBtn.style.cursor          = "pointer";
+
+            removeBtn.addEventListener("click", function() {
+                // Remove this item from cart and reload
+                let updatedCart = JSON.parse(localStorage.getItem("cart")) || [];
+                updatedCart = updatedCart.filter((item, index) => index !== cart.indexOf(el));
+                localStorage.setItem("cart", JSON.stringify(updatedCart));
+                location.reload();
+            });
+
+            itemDiv.classList.add("cart-item-card");
+            infoDiv.style.display       = "flex";
+            infoDiv.style.flexDirection = "column";
+            infoDiv.style.gap           = "6px";
+
+            infoDiv.append(title, priceSpan, removeBtn);
+            itemDiv.append(image, infoDiv);
+            cartItemsDiv.append(itemDiv);
+
+            // --- Bill Summary row for each product ---
+            let billRow    = document.createElement("div");
+            let billTitle  = document.createElement("span");
+            let billPrice  = document.createElement("span");
+
+            billTitle.innerText = el.title.length > 25 ? el.title.slice(0, 25) + "..." : el.title;
+            billPrice.innerText = "Rs " + el.price + "/-";
+
+            billRow.classList.add("bill-row");
+            billRow.append(billTitle, billPrice);
+            billDetails.append(billRow);
+
+            total += el.price;
+        });
+
+        // Calculate totals
+        let discount  = Math.round(total * 0.10); // 10% discount
+        let grandTotal = total - discount;
+
+        document.getElementById("totalAmount").innerText  = "Rs " + total + "/-";
+        document.getElementById("discountAmt").innerText  = "- Rs " + discount + "/-";
+        document.getElementById("grandTotal").innerText   = "Rs " + grandTotal + "/-";
+
+        // Place Order button — dummy, just shows popup
+        document.getElementById("placeOrderBtn").addEventListener("click", function() {
+            if (cart.length === 0) {
+                alert("Your cart is empty!");
+                return;
+            }
+            // Clear cart
+            localStorage.setItem("cart", JSON.stringify([]));
+            // Show popup
+            document.getElementById("popup").classList.remove("hidden");
+        });
+
+        function goHome() {
+            window.location.href = "index.html";
+        }
+    </script>
+
+</body>
+</html>

@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Product Detail</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+    <nav>
+        <a href="index.html" class="nav-brand">← ShopEasy</a>
+        <a href="cart.html" class="cart-icon">🛒 Cart <span id="cartCount">0</span></a>
+    </nav>
+
+    <main id="main"></main>
+
+    <script>
+        function updateCartCount() {
+            let cart = JSON.parse(localStorage.getItem("cart")) || [];
+            document.getElementById("cartCount").innerText = cart.length;
+        }
+        updateCartCount();
+
+        let urlData = new URLSearchParams(window.location.search);
+        let id = urlData.get("id");
+        console.log(id);
+
+        let main = document.querySelector("main");
+
+        async function productFetch() {
+            let url = `https://dummyjson.com/products/${id}`;
+            let pFetch = await fetch(url);
+            let pdata  = await pFetch.json();
+
+            console.log(pdata);
+
+            let detailCard   = document.createElement("div");
+            let heading      = document.createElement("h1");
+            let image        = document.createElement("img");
+            let description  = document.createElement("p");
+            let category     = document.createElement("p");
+            let rating       = document.createElement("p");
+            let price_cart   = document.createElement("div");
+            let price        = document.createElement("span");
+            let cartBtn      = document.createElement("button");
+
+            heading.innerText     = pdata.title;
+            image.src             = pdata.thumbnail;
+            description.innerText = pdata.description;
+            category.innerText    = "Category: " + pdata.category;
+            rating.innerText      = "⭐ Rating: " + pdata.rating;
+            price.innerText       = "Rs " + Math.round(pdata.price * 83) + "/-";
+            cartBtn.innerText     = "Add To Cart";
+
+            detailCard.classList.add("detail-card");
+            image.style.width = "350px";
+            image.style.borderRadius = "8px";
+
+            price.style.fontSize   = "22px";
+            price.style.fontWeight = "bold";
+
+            cartBtn.style.padding         = "15px 30px";
+            cartBtn.style.backgroundColor = "black";
+            cartBtn.style.color           = "white";
+            cartBtn.style.fontWeight      = "bolder";
+            cartBtn.style.border          = "none";
+            cartBtn.style.cursor          = "pointer";
+            cartBtn.style.fontSize        = "16px";
+
+            category.style.color    = "gray";
+            category.style.fontSize = "14px";
+            rating.style.color      = "gray";
+            rating.style.fontSize   = "14px";
+
+            price_cart.style.display    = "flex";
+            price_cart.style.gap        = "30px";
+            price_cart.style.alignItems = "center";
+            price_cart.style.marginTop  = "20px";
+
+            cartBtn.addEventListener("click", function() {
+                let cartItems = JSON.parse(localStorage.getItem("cart")) || [];
+                cartItems.push({
+                    id: pdata.id,
+                    title: pdata.title,
+                    price: Math.round(pdata.price * 83),
+                    thumbnail: pdata.thumbnail
+                });
+                localStorage.setItem("cart", JSON.stringify(cartItems));
+                updateCartCount();
+                alert(pdata.title + " added to cart!");
+            });
+
+            price_cart.append(price, cartBtn);
+            detailCard.append(heading, image, category, rating, description, price_cart);
+            main.append(detailCard);
+        }
+
+        productFetch();
+    </script>
+
+</body>
+</html>

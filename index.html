@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ShopEasy</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+    <nav>
+        <div class="nav-brand">ShopEasy</div>
+        <a href="cart.html" class="cart-icon">
+            🛒 Cart <span id="cartCount">0</span>
+        </a>
+    </nav>
+
+    <main id="main"></main>
+
+    <script>
+        function updateCartCount() {
+            let cart = JSON.parse(localStorage.getItem("cart")) || [];
+            document.getElementById("cartCount").innerText = cart.length;
+        }
+        updateCartCount();
+
+        (async function productListing() {
+            let url = "https://dummyjson.com/products?limit=194";
+            let res = await fetch(url);
+            let data = await res.json();
+            let products = data.products;
+
+            let main = document.querySelector("main");
+
+            products.map((el) => {
+                let linkingPage = document.createElement("a");
+                let outerDiv   = document.createElement("div");
+                let heading     = document.createElement("h2");
+                let image       = document.createElement("img");
+                let description = document.createElement("p");
+                let price_cart  = document.createElement("div");
+                let price       = document.createElement("span");
+                let cart        = document.createElement("button");
+
+                heading.innerText     = el.title;
+                image.src             = el.thumbnail;
+                description.innerText = el.description;
+                price.innerText       = "Rs " + Math.round(el.price * 83) + "/-";
+                cart.innerText        = "Add To Cart";
+
+                image.style.width = "300px";
+
+                outerDiv.classList.add("outerDiv");
+
+                price_cart.style.display    = "flex";
+                price_cart.style.gap        = "180px";
+                price_cart.style.alignItems = "center";
+
+                cart.style.padding         = "15px";
+                cart.style.backgroundColor = "black";
+                cart.style.color           = "white";
+                cart.style.fontWeight      = "bolder";
+                cart.style.border          = "none";
+                cart.style.cursor          = "pointer";
+
+                cart.addEventListener("click", function(e) {
+                    e.preventDefault(); 
+                    let cartItems = JSON.parse(localStorage.getItem("cart")) || [];
+                    cartItems.push({
+                        id: el.id,
+                        title: el.title,
+                        price: Math.round(el.price * 83),
+                        thumbnail: el.thumbnail
+                    });
+                    localStorage.setItem("cart", JSON.stringify(cartItems));
+                    updateCartCount();
+                    alert(el.title + " added to cart!");
+                });
+
+                price_cart.append(price, cart);
+                outerDiv.append(heading, image, description, price_cart);
+                linkingPage.append(outerDiv);
+
+                linkingPage.href = "productDetail.html?id=" + el.id;
+
+                main.append(linkingPage);
+            });
+        })();
+    </script>
+
+</body>
+</html>
